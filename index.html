@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17407a">
+<title>SyncuLa · ລາຄາຮັບຊື້ · Buying Prices</title>
+<style>
+:root{
+  --navy:#17407a; --navy2:#0f2f5c; --green:#6ab04c; --ink:#1b2a3a; --mute:#6a7886; --bg:#f3f6fa; --card:#fff; --line:#e4e9f0;
+  --paper:#d9791a; --paper-bg:#fff3e1;
+  --metal:#4f6178; --metal-bg:#edf1f6;
+  --alu:#0a8f9c;   --alu-bg:#e1f5f7;
+  --plas:#3566cf;  --plas-bg:#e8effc;
+  --warn:#a15c07; --warn-bg:#fff5e0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Lao","Phetsarath OT","Saysettha OT",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;padding-bottom:84px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px 16px 20px;border-bottom:4px solid var(--green)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;padding:6px}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand h1{margin:0;font-size:18px;line-height:1.25}
+.brand p{margin:3px 0 0;font-size:12.5px;color:#cfe0f5;line-height:1.35}
+.brand .tag{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.14em;color:#9fd37f;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:13px}
+.chip.warn{background:#ffe9b8;color:var(--warn);border-color:#f2c15a;font-weight:600}
+.chip.live{background:#d6f3c9;color:#1f5a0d;border-color:#9bd57f;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:14px 14px 0}
+.view{display:none}.view.on{display:block}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+.search{width:100%;font:inherit;font-size:16px;padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%236a7886' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E") no-repeat 14px center}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.f.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cat{background:var(--card);border-radius:18px;margin:12px 0;overflow:hidden;box-shadow:0 1px 3px rgba(23,64,122,.08)}
+.cat-h{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;line-height:1.3}
+.cat-h .ic{width:34px;height:34px;flex:none;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:19px}
+.cat-h small{margin-left:auto;flex:none;font-weight:500;font-size:12px;opacity:.75}
+.cat-h em{display:block;font-style:normal;font-weight:500;font-size:12px;opacity:.8}
+.cat.paper .cat-h{background:var(--paper-bg);color:var(--paper)}
+.cat.metal .cat-h{background:var(--metal-bg);color:var(--metal)}
+.cat.alu .cat-h{background:var(--alu-bg);color:var(--alu)}
+.cat.plas .cat-h{background:var(--plas-bg);color:var(--plas)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line);cursor:pointer;background:#fff}
+.row:active{background:#f6f9fc}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.nm span{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.nm .nt{display:inline-block;margin-top:4px;font-size:11.5px;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:1px 8px}
+.pr{text-align:right;flex:none}
+.pr b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pr small{font-size:11px;color:var(--mute)}
+.cat.paper .pr b{color:var(--paper)}.cat.metal .pr b{color:var(--metal)}.cat.alu .pr b{color:var(--alu)}.cat.plas .pr b{color:var(--plas)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.hint{font-size:12.5px;color:var(--mute);text-align:center;margin:6px 0 0}
+.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(23,64,122,.08)}
+.panel h2{margin:0 0 12px;font-size:17px;color:var(--navy)}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.fld select,.fld input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{margin-top:6px;background:linear-gradient(135deg,#e9f7e1,#d6f0c8);border:1px solid #bfe3ac;border-radius:16px;padding:16px;text-align:center}
+.result .tot{font-size:34px;font-weight:800;color:#1d5a0b;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.result .steps{font-size:13.5px;color:#305a22;margin-top:4px}
+.result .lbl{font-size:13px;color:#4b7a3a}
+.vh{margin:0 0 10px;font-size:17px;color:var(--navy)}
+.rule{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(23,64,122,.08)}
+.rule .v{flex:none;min-width:78px;text-align:center;background:var(--warn-bg);color:var(--warn);font-weight:800;border-radius:12px;padding:8px 6px;font-size:15px;line-height:1.25}
+.rule .t b{display:block;font-size:15px}.rule .t span{display:block;font-size:12.5px;color:var(--mute)}
+.rule.info .v{background:var(--plas-bg);color:var(--plas)}
+.contact{background:#fff;border-radius:18px;padding:16px;margin:18px 0 0;box-shadow:0 1px 3px rgba(23,64,122,.08)}
+.contact h3{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.cbtn{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:600}
+.cbtn small{display:block;font-weight:400;opacity:.9;font-size:12.5px}
+.cbtn.fb{background:#1877f2}.cbtn.wa{background:#1fa855}
+.cbtn .ci{font-size:22px}
+details.set{margin:18px 0 0;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}
+details.set summary{cursor:pointer;color:var(--navy);font-weight:600}
+.set .r{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.set input{flex:1;min-width:180px;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.btn{font:inherit;font-size:14px;border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:#fff;cursor:pointer}
+.btn.g{background:#e8edf3;color:var(--ink)}
+.msg{font-size:13px;color:var(--mute);margin-top:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);padding:6px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;line-height:1.25}
+nav button .e{font-size:20px}
+nav button small{font-size:10.5px;opacity:.8}
+nav button.on{color:var(--navy);font-weight:700;background:#eaf1fb}
+footer{max-width:760px;margin:16px auto 0;padding:0 16px;font-size:12px;color:var(--mute);text-align:center}
+@media (min-width:760px){body{padding-bottom:0}nav{position:static;max-width:760px;margin:12px auto 0;border:1px solid var(--line);border-radius:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="data:image/png;base64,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" alt="SyncuLa"></div>
+    <div>
+      <h1>SyncuLa Recycling Center</h1>
+      <p>ລາຄາຮັບຊື້ວັດສະດຸຣີໄຊເຄີນ · Buying Price List</p>
+      <span class="tag">VALUE CREATOR FOR ALL</span>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chipDate"></span>
+    <span class="chip" id="chipStale" style="display:none"></span>
+    <span class="chip" id="chipSrc"></span>
+  </div>
+</header>
+
+<main>
+  <section class="view on" id="v-price">
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="ຄົ້ນຫາ · Search" autocomplete="off">
+      <div class="filters" id="filters"></div>
+    </div>
+    <div id="list"></div>
+    <p class="hint">ແຕະລາຍການເພື່ອຄິດເງິນ · Tap an item to calculate<br>ລາຄາອາດປ່ຽນຕາມຕະຫຼາດ · Prices may change with the market</p>
+  </section>
+
+  <section class="view" id="v-calc">
+    <div class="panel">
+      <h2>🧮 ຄິດເງິນຮັບຊື້ · Calculator</h2>
+      <div class="fld"><label>ລາຍການ · Item</label><select id="c_item"></select></div>
+      <div class="two">
+        <div class="fld"><label>ນ້ຳໜັກທີ່ຊັ່ງ (ກິໂລ) · Weight (kg)</label><input id="c_w" type="number" inputmode="decimal" min="0" step="0.1" value=""></div>
+        <div class="fld"><label>ພາຊະນະ · Container</label><select id="c_pack"></select></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>ຈຳນວນພາຊະນະ · Count</label><input id="c_n" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
+        <div class="fld"><label>ການຄັດແຍກ · Sorting</label><select id="c_sort"></select></div>
+      </div>
+      <div class="result"><div class="lbl">ຍອດຈ່າຍ · Total</div><div class="tot" id="c_tot">—</div><div class="steps" id="c_steps">ໃສ່ນ້ຳໜັກທີ່ຊັ່ງໄດ້ · Enter the weighed amount</div></div>
+      <p class="hint">ລຳດັບຄິດ: ຫັກພາຊະນະ → ຫັກ % → ປັດເສດລົງ<br>Order: container → % → round down (to be confirmed)</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-rules">
+    <h2 class="vh">⚖️ ກົດການຫັກນ້ຳໜັກ · Weight deductions</h2>
+    <div id="rules"></div>
+  </section>
+
+  <div class="contact">
+    <h3>ຕິດຕໍ່ພວກເຮົາ · Contact us</h3>
+    <a class="cbtn fb" href="https://www.facebook.com/profile.php?id=61584680962639" target="_blank" rel="noopener"><span class="ci">f</span><span>Facebook<small>Facebook Page</small></span></a>
+    <a class="cbtn wa" href="https://wa.me/8562099333166" target="_blank" rel="noopener"><span class="ci">☎</span><span>WhatsApp<small>+856 20 99333166</small></span></a>
+  </div>
+
+  <details class="set">
+    <summary>⚙︎ ຕັ້ງຄ່າຂໍ້ມູນສົດ · Live data (team)</summary>
+    <div class="r">
+      <input id="key" type="password" placeholder="ລະຫັດທີມ · Team key" autocomplete="off">
+      <button class="btn" id="go">ດຶງລາຄາສົດ · Fetch live</button>
+      <button class="btn g" id="clr">ລ້າງລະຫັດ · Clear</button>
+    </div>
+    <div class="msg" id="msg">ລະຫັດເກັບໃນເຄື່ອງນີ້ເທົ່ານັ້ນ · Key stays on this device only</div>
+  </details>
+</main>
+
+<footer>ເອກະສານພາຍໃນ SyncuLa · ຫ້າມເຜີຍແຜ່ພາຍນອກ · Internal use only<br>ລາຄາຈິງໃຫ້ຍຶດຕາມຊີດ "SCL ລາຄາກາງຮັບຊື້" · Sheet is the source of truth</footer>
+
+<nav>
+  <button class="on" data-v="price"><span class="e">📋</span>ລາຄາ<small>Prices</small></button>
+  <button data-v="calc"><span class="e">🧮</span>ຄິດເງິນ<small>Calculator</small></button>
+  <button data-v="rules"><span class="e">⚖️</span>ກົດຫັກນ້ຳໜັກ<small>Deductions</small></button>
+</nav>
+
+<script>
+const SNAPSHOT = {"snapshotAt": "2026-12-02", "updated": "2026-11-23", "items": [{"code": "PAP-01", "cat": "กระดาษ Paper", "lo": "ເຈ້ຍແກັດ", "en": "Cardboard Box", "p": 1900, "pub": true, "note": ""}, {"code": "PAP-02", "cat": "กระดาษ Paper", "lo": "ເຈ້ຍຍ່ອຍ(ເຈ້ຍລວມ)", "en": "Mixed Paper", "p": 500, "pub": true, "note": "กระดาษสีปนซื้อราคานี้"}, {"code": "PAP-03", "cat": "กระดาษ Paper", "lo": "ແຕະໄຂ່, ກໍ້ເຈ້ຍ(ແກນເຈ້ຍ)", "en": "Egg Tray, Paper Rolled", "p": 400, "pub": true, "note": ""}, {"code": "PAP-04", "cat": "กระดาษ Paper", "lo": "ເຈ້ຍຂາວ-ດຳ", "en": "Black-White Paper", "p": 1800, "pub": true, "note": ""}, {"code": "PAP-05", "cat": "กระดาษ Paper", "lo": "ກ່ອງນົມ ແລະ ກ່ອງນ້ຳໝາກໄມ້", "en": "Milk & Juice Cartons", "p": 1500, "pub": true, "note": ""}, {"code": "MET-01", "cat": "เหล็ก Metal", "lo": "ເຫຼັກກະປ໋ອງ-ສັງກະສີ", "en": "Zinc-Galvanize", "p": 900, "pub": true, "note": ""}, {"code": "ALU-01", "cat": "อะลูมิเนียม Aluminum", "lo": "ອາລູມີນຽມກະປ໋ອງ", "en": "Aluminium Beverage Cans", "p": 36000, "pub": true, "note": "ใส่ถุงดำไม่แยก หัก 8%"}, {"code": "ALU-02", "cat": "อะลูมิเนียม Aluminum", "lo": "ໂລລໍ້ແມັກລົດໃຫຍ່", "en": "Aluminium Car Wheels", "p": 37900, "pub": true, "note": ""}, {"code": "PLA-01", "cat": "พลาสติก Plastic", "lo": "PET ໃສ (ກວດນ້ຳດື່ມ, ແປັບຊີ້, ໂຄກ, ສະຕິງ) A", "en": "Clear PET Bottle (Drinking Water, Pepsi, Coke)", "p": 2000, "pub": true, "note": "ไม่คัดแยก (ปน PET B / น้ำค้าง) หัก 10%"}, {"code": "PLA-02", "cat": "พลาสติก Plastic", "lo": "PET ໃສ (ກວດນ້ຳມັນພືດ, ນ້ຳປາ) B", "en": "Clear PET Bottle (Cooking Oil)", "p": 900, "pub": true, "note": ""}, {"code": "PLA-03", "cat": "พลาสติก Plastic", "lo": "HDPE ຕຸກຢາງຂາວນົມ", "en": "HDPE Milk-White Bottle", "p": 2700, "pub": true, "note": ""}, {"code": "PLA-04", "cat": "พลาสติก Plastic", "lo": "HDPE ສີໃສ (ຖົງຢາງຂາວໃສ, ຖົງຢາງນ້ຳດື່ມ)", "en": "Clear HDPE (White/Clear Plastic Bag, Drinking Water Bag)", "p": 2900, "pub": true, "note": ""}, {"code": "PLA-05", "cat": "พลาสติก Plastic", "lo": "HDPE ຖົງຢາງຂາວ", "en": "HDPE White Plastic Bag", "p": 2700, "pub": true, "note": ""}, {"code": "PLA-06", "cat": "พลาสติก Plastic", "lo": "HDPE ສີໃສ ບີທາເກັນ (ຕິດສະກີນ)", "en": "HDPE Clear Screened Bottle", "p": 2700, "pub": true, "note": ""}, {"code": "PLA-07", "cat": "พลาสติก Plastic", "lo": "HDPE ເປົ່າ(ສີແດງ, ຟ້າ, ຂຽວ, ເຫຼືອງ)", "en": "HDPE Blow-Molded Colors (Red,Blue,Green,Yellow)", "p": 1900, "pub": true, "note": ""}, {"code": "PLA-08", "cat": "พลาสติก Plastic", "lo": "HDPE ຖົງຢາງສີ(ລວມ)", "en": "HDPE Bags Mixed Colors", "p": 500, "pub": true, "note": ""}, {"code": "PLA-09", "cat": "พลาสติก Plastic", "lo": "PE ຕຸກສະໂລມ (ນ້ຳເກືອ)", "en": "PE (Saline Bags/Bottles)", "p": 2700, "pub": true, "note": ""}], "rules": [{"code": "BAG", "title": "ถุงพลาสติก (ถุงหิ้ว / ถุงขยะ)", "type": "หักต่อใบ (กก.)", "value": 0.1, "text": "ຖົງຢາງຫູຫິ້ວ / ຖົງຂີ້ເຫຍື້ອ ຕັດ 1 ຂີດ (100 ກຣາມ)"}, {"code": "SACK", "title": "กระสอบ (ขาว / สี)", "type": "หักต่อใบ (กก.)", "value": 0.2, "text": "ກະສອບຂາວ / ກະສອບສີ ຕັດ 2 ຂີດ (200 ກຣາມ)"}, {"code": "HEMP", "title": "กระสอบป่าน (ไยป่าน)", "type": "หักต่อใบ (กก.)", "value": 0.5, "text": "ກະສອບໄຍປ່ານ ຕັດ 5 ຂີດ (500 ກຣາມ)"}, {"code": "BIG", "title": "ถุงบิ๊กแบ็ก (Big Bag)", "type": "หักต่อใบ (กก.)", "value": 3, "text": "ຖົງບິກແບ໊ກ ຕັດ 3 ກິໂລ"}, {"code": "PET_UNSORTED", "title": "PET ใส ไม่คัดแยก (น้ำค้าง ปน PET B)", "type": "หัก % ของน้ำหนัก", "value": 0.1, "text": "หัก 10% ของน้ำหนัก"}, {"code": "ALU_BLACKBAG", "title": "อะลูมิเนียมกระป๋องใส่ถุงดำไม่แยก", "type": "หัก % ของน้ำหนัก", "value": 0.08, "text": "หัก 8% · กระป๋องต้องเหยียบแบน เทน้ำ เอาขยะออก"}, {"code": "ROUND", "title": "น้ำหนักสุทธิมีเศษ", "type": "ปัดเศษลง", "value": "", "text": "ປັດເປັນເລກກົມ (20.4 → 20 ກິໂລ)"}, {"code": "COLOR_PAPER", "title": "กระดาษสีปน", "type": "ใช้ราคา PAP-02", "value": "", "text": "ເຈ້ຍທີ່ມີສີປົນ ຊື້ໃນລາຄາ ເຈ້ຍຍ່ອຍ (ເຈ້ຍລວມ)"}]};
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyI3UQ7RIC4hy6e7UKRfjy-iPcLYSYDHnWBdVfIq0jj8H2Gzw0ZGXlFKDRZIQisDzQVeA/exec";
+const CUSTOMER = true;
+const SHEET = (function(){
+  try {
+    const l = JSON.parse(localStorage.getItem('scl_live')||'null');
+    if (l && l.ok && l.items && l.items.length) {
+      return { source:'live', snapshotAt:(l.generatedAt||'').slice(0,10), updated:l.updated, rules:l.rules||SNAPSHOT.rules,
+        items:l.items.map(i=>({code:i.code,cat:i.cat,lo:i.lo,en:i.en,p:i.p})) };
+    }
+  } catch(e){}
+  return SNAPSHOT;
+})();
+
+// ข้อความลาว/อังกฤษประจำหน้า (ตัวเลขมาจากชีต · ชื่อหมวด/หมายเหตุ/กติกาใช้ข้อความในหน้านี้)
+const CAT = {
+  "กระดาษ":     {k:"paper", ic:"📦", lo:"ປະເພດເຈ້ຍ", en:"Paper", short:"ເຈ້ຍ"},
+  "เหล็ก":      {k:"metal", ic:"⚙️", lo:"ປະເພດເຫຼັກ", en:"Metal", short:"ເຫຼັກ"},
+  "อะลูมิเนียม": {k:"alu",   ic:"🥫", lo:"ປະເພດອາລູມິນຽມ", en:"Aluminum", short:"ອາລູມິນຽມ"},
+  "พลาสติก":    {k:"plas",  ic:"♻️", lo:"ປະເພດພາດສະຕິກ ແລະ ອື່ນໆ", en:"Plastic & Others", short:"ພາດສະຕິກ"}
+};
+const NOTE = {
+  "PAP-02":"ເຈ້ຍສີປົນ ຊື້ໃນລາຄານີ້ · Mixed-color paper at this price",
+  "ALU-01":"ໃສ່ຖົງດຳບໍ່ແຍກ ຫັກ 8% · Unsorted in black bag −8%",
+  "PLA-01":"ບໍ່ຄັດແຍກ ຫັກ 10% · Unsorted −10%"
+};
+const RULE = {
+  BAG:{lo:"ຖົງຢາງ (ຖົງຫູຫິ້ວ / ຖົງຂີ້ເຫຍື້ອ)",en:"Plastic bag (carrier / trash bag)",tx:"ຕັດນ້ຳໜັກຖົງລະ 1 ຂີດ (100 ກຣາມ)"},
+  SACK:{lo:"ກະສອບ (ຂາວ / ສີ)",en:"Sack (white / colored)",tx:"ຕັດນ້ຳໜັກກະສອບລະ 2 ຂີດ (200 ກຣາມ)"},
+  HEMP:{lo:"ກະສອບໄຍປ່ານ",en:"Hemp sack",tx:"ຕັດນ້ຳໜັກກະສອບລະ 5 ຂີດ (500 ກຣາມ)"},
+  BIG:{lo:"ຖົງບິກແບ໊ກ",en:"Big Bag",tx:"ຕັດນ້ຳໜັກຖົງລະ 3 ກິໂລ"},
+  PET_UNSORTED:{lo:"PET ໃສ ບໍ່ຄັດແຍກ",en:"Unsorted clear PET (water left, PET B mixed in)",tx:"ຫັກ 10% ຂອງນ້ຳໜັກ"},
+  ALU_BLACKBAG:{lo:"ອາລູມິນຽມກະປ໋ອງ ໃສ່ຖົງດຳ ບໍ່ແຍກ",en:"Aluminium cans in black bag, unsorted",tx:"ຕັດນ້ຳໜັກ 8% · ຕ້ອງຢຽບໃຫ້ແປ ຖອກນ້ຳ ແລະ ເອົາຂີ້ເຫຍື້ອອອກໃຫ້ໝົດ"},
+  ROUND:{lo:"ນ້ຳໜັກສຸດທິມີເສດ",en:"Net weight with a fraction",tx:"ປັດເປັນເລກກົມ (20.4 → 20 ກິໂລ)",v:"ປັດລົງ\nRound down"},
+  COLOR_PAPER:{lo:"ເຈ້ຍສີປົນ",en:"Mixed-color paper",tx:"ຊື້ໃນລາຄາ ເຈ້ຍຍ່ອຍ (ເຈ້ຍລວມ)",v:"ລາຄາ ເຈ້ຍຍ່ອຍ\nMixed paper price"}
+};
+const catOf = c => CAT[c.split(" ")[0]] || {k:"metal", ic:"📦", lo:c, en:"", short:c};
+const fmt = n => Number(n).toLocaleString("en-US");
+const $ = id => document.getElementById(id);
+const ITEMS = SHEET.items;
+const rule = code => (SHEET.rules||[]).find(r=>r.code===code);
+const rv = (code, d) => { const r = rule(code); const v = r && Number(r.value); return isFinite(v) && v>0 ? v : d; };
+const dmy = s => (s||"").split("-").reverse().join("/");
+
+(function(){
+  const u = new Date(SHEET.updated+"T00:00:00");
+  const days = Math.floor((Date.now()-u.getTime())/86400000);
+  $("chipDate").textContent = "ອັບເດດລ່າສຸດ " + dmy(SHEET.updated);
+  const st = $("chipStale");
+  if (days > 7) { st.style.display=""; st.className="chip warn"; st.textContent = "⚠ ເກົ່າ "+days+" ວັນ · "+days+" days old · ກວດກ່ອນໃຊ້ / check first"; }
+  const s = $("chipSrc");
+  s.className = "chip" + (SHEET.source==="live" ? " live":"");
+  s.textContent = SHEET.source==="live" ? "● ຂໍ້ມູນສົດ · Live" : "○ ສະແນັບຊັອດ · Snapshot " + dmy(SNAPSHOT.snapshotAt);
+})();
+
+let cat = "all";
+const cats = [...new Set(ITEMS.map(i=>i.cat))];
+$("filters").innerHTML = [`<button class="f on" data-c="all">ທັງໝົດ · All</button>`]
+  .concat(cats.map(c=>`<button class="f" data-c="${c}">${catOf(c).ic} ${catOf(c).short}</button>`)).join("");
+$("filters").addEventListener("click", e=>{
+  const b = e.target.closest(".f"); if(!b) return;
+  cat = b.dataset.c; document.querySelectorAll(".f").forEach(x=>x.classList.toggle("on",x===b)); render();
+});
+$("q").addEventListener("input", render);
+
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  let html = "";
+  cats.forEach(c=>{
+    if (cat!=="all" && cat!==c) return;
+    const rows = ITEMS.filter(i=>i.cat===c && (!q || (i.lo+" "+i.en+" "+i.code).toLowerCase().includes(q)));
+    if (!rows.length) return;
+    const m = catOf(c);
+    html += `<div class="cat ${m.k}"><div class="cat-h"><span class="ic">${m.ic}</span><span>${m.lo}<em>${m.en}</em></span><small>${rows.length} ລາຍການ</small></div>` +
+      rows.map(i=>`<div class="row" data-code="${i.code}"><div class="nm"><b>${i.lo}</b><span>${i.en}</span>${NOTE[i.code]?`<span class="nt">${NOTE[i.code]}</span>`:""}</div><div class="pr"><b>${fmt(i.p)}</b><small>₭ / kg</small></div></div>`).join("") + `</div>`;
+  });
+  $("list").innerHTML = html || `<div class="empty">ບໍ່ພົບລາຍການ · Not found</div>`;
+}
+$("list").addEventListener("click", e=>{
+  const r = e.target.closest(".row"); if(!r) return;
+  $("c_item").value = r.dataset.code; show("calc"); calc(); $("c_w").focus();
+});
+render();
+
+$("c_item").innerHTML = ITEMS.map(i=>`<option value="${i.code}">${i.lo} — ${fmt(i.p)}</option>`).join("");
+const PACKS = [[0,"ບໍ່ມີ / ບໍ່ຫັກ · None"],[rv("BAG",0.1),"ຖົງຢາງ · Bag"],[rv("SACK",0.2),"ກະສອບ · Sack"],[rv("HEMP",0.5),"ກະສອບໄຍປ່ານ · Hemp sack"],[rv("BIG",3),"ຖົງບິກແບ໊ກ · Big Bag"]];
+$("c_pack").innerHTML = PACKS.map(p=>`<option value="${p[0]}">${p[1]}${+p[0]?` (−${p[0]} ກິໂລ)`:""}</option>`).join("");
+const SORTS = [[0,"ຄັດແຍກດີ · Well sorted"],[rv("PET_UNSORTED",0.10),"PET ບໍ່ຄັດແຍກ · Unsorted PET"],[rv("ALU_BLACKBAG",0.08),"ອາລູມິນຽມຖົງດຳ · Alu in black bag"]];
+$("c_sort").innerHTML = SORTS.map(s=>`<option value="${s[0]}">${s[1]}${+s[0]?` (−${Math.round(s[0]*100)}%)`:""}</option>`).join("");
+function calc(){
+  const it = ITEMS.find(x=>x.code===$("c_item").value); if(!it) return;
+  const w = parseFloat($("c_w").value);
+  if (!isFinite(w) || w<=0) { $("c_tot").textContent="—"; $("c_steps").textContent="ໃສ່ນ້ຳໜັກທີ່ຊັ່ງໄດ້ · Enter the weighed amount"; return; }
+  const pack = +$("c_pack").value, n = +$("c_n").value||0, pct = +$("c_sort").value;
+  const a = Math.max(0, w - pack*n), b = a*(1-pct), net = Math.floor(b);
+  $("c_tot").textContent = fmt(net*it.p) + " ₭";
+  $("c_steps").textContent = `${w} − ${(pack*n).toFixed(1)}`+(pct?` − ${Math.round(pct*100)}%`:"")+` = ${b.toFixed(2)} → ${net} ກິໂລ (kg) × ${fmt(it.p)}`;
+}
+["c_item","c_w","c_pack","c_n","c_sort"].forEach(id=>$(id).addEventListener("input",calc));
+
+(function(){
+  const rs = (SHEET.rules||[]).filter(r=>RULE[r.code]);
+  const val = r => {
+    const d = RULE[r.code];
+    if (d.v) return d.v.replace("\n","<br>");
+    const x = Number(r.value);
+    if ((r.type||"").includes("%")) return "−"+Math.round(x*100)+"%";
+    return "−"+x+" ກິໂລ<br>kg";
+  };
+  $("rules").innerHTML = rs.map(r=>{
+    const d = RULE[r.code];
+    return `<div class="rule ${d.v?"info":""}"><div class="v">${val(r)}</div><div class="t"><b>${d.lo}</b><span>${d.en}</span><span>${d.tx}</span></div></div>`;
+  }).join("") || `<div class="empty">ບໍ່ມີຂໍ້ມູນ · No data</div>`;
+})();
+
+function show(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  window.scrollTo({top:0});
+}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) show(b.dataset.v);});
+
+// โหมดลูกค้า: ซ่อนส่วนของทีม · ดึงราคาสดแบบสาธารณะ (ไม่ใช้ key) ถ้าตัวกลางรองรับ ไม่งั้นใช้สแนปช็อต
+if (CUSTOMER) {
+  document.querySelector("details.set").style.display = "none";
+  $("chipSrc").style.display = "none";
+  document.querySelector("footer").innerHTML = "ລາຄາອາດປ່ຽນຕາມຕະຫຼາດ ທີມງານຢືນຢັນຕອນຊັ່ງຈິງ<br>Prices may change; confirmed at weighing.";
+  const st = $("chipStale");
+  if (st.style.display !== "none") st.textContent = "⚠ ລາຄາອາດບໍ່ເປັນປັດຈຸບັນ ກະລຸນາສອບຖາມທີມງານ · Price may be outdated, please ask our team";
+  if (ENDPOINT && !sessionStorage.getItem("scl_tried")) {
+    sessionStorage.setItem("scl_tried", "1");
+    fetch(ENDPOINT + "?public=1&rules=1").then(r => r.json()).then(j => {
+      if (j && j.ok && j.items && j.items.length) {
+        localStorage.setItem("scl_live", JSON.stringify(j));
+        if (j.updated !== SHEET.updated || SHEET.source !== "live") location.reload();
+      }
+    }).catch(() => {});
+  }
+}
+$("key").value = localStorage.getItem("scl_key")||"";
+$("go").onclick = async () => {
+  const k = $("key").value.trim(), m = $("msg");
+  if (!k || !ENDPOINT) { m.textContent = "ໃສ່ລະຫັດທີມກ່ອນ · Enter the team key first"; return; }
+  m.textContent = "ກຳລັງດຶງ... · Loading...";
+  try {
+    const r = await fetch(ENDPOINT + "?rules=1&key=" + encodeURIComponent(k));
+    const j = await r.json();
+    if (!j.ok) { m.textContent = "ບໍ່ຜ່ານ · Rejected: " + j.error; return; }
+    localStorage.setItem("scl_key", k); localStorage.setItem("scl_live", JSON.stringify(j));
+    m.textContent = "ສຳເລັດ " + j.count + " ລາຍການ · Done"; location.reload();
+  } catch(e) { m.textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້ · Cannot connect (using snapshot)"; }
+};
+$("clr").onclick = () => { localStorage.removeItem("scl_key"); localStorage.removeItem("scl_live"); location.reload(); };
+</script>
+</body>
+</html>
